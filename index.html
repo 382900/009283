@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToDo List</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Yu Gothic", "Meiryo", sans-serif;
+    background: radial-gradient(circle at center, #242424, #080808 75%);
+    color: #eee;
+    overflow-x: hidden;
+    transition: background 1s;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 15% 25%, #ffffff0b, transparent 25%),
+        radial-gradient(circle at 85% 70%, #8b000022, transparent 30%);
+    pointer-events: none;
+    z-index: -2;
+}
+
+/* ゾンビは普段は完全に非表示 */
+.creature {
+    display: none;
+    position: fixed;
+    width: 115px;
+    height: 145px;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.horror .creature {
+    display: block;
+    opacity: 1;
+    animation: zombieAttack 4s ease-in-out forwards;
+}
+
+.creature.one {
+    top: 8%;
+    left: 5%;
+}
+
+.creature.two {
+    top: 65%;
+    left: 7%;
+}
+
+.creature.three {
+    top: 12%;
+    right: 6%;
+}
+
+.creature.four {
+    bottom: 8%;
+    right: 7%;
+}
+
+.creature.five {
+    top: 43%;
+    right: 2%;
+}
+
+@keyframes zombieAttack {
+    0% {
+        transform: scale(0.3) translateY(100px) rotate(-15deg);
+        opacity: 0;
+    }
+    25% {
+        opacity: 1;
+        transform: scale(1.2) translateY(0) rotate(8deg);
+    }
+    65% {
+        transform: scale(2.5) translateY(-10px) rotate(-8deg);
+    }
+    100% {
+        transform: scale(3.5) translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+/* ゾンビの顔 */
+.face {
+    position: absolute;
+    width: 100px;
+    height: 125px;
+    left: 7px;
+    top: 8px;
+    border-radius: 48% 48% 43% 43%;
+    background: linear-gradient(110deg, #91a17a, #43543b);
+    border: 3px solid #273323;
+    box-shadow:
+        inset -10px -8px 15px #00000088,
+        0 0 25px #5b8b3b;
+}
+
+.ear {
+    position: absolute;
+    width: 19px;
+    height: 30px;
+    top: 52px;
+    background: #667b55;
+    border: 2px solid #273323;
+    border-radius: 50%;
+    z-index: -1;
+}
+
+.ear.left {
+    left: -12px;
+}
+
+.ear.right {
+    right: -12px;
+}
+
+.hair {
+    position: absolute;
+    top: -9px;
+    left: -3px;
+    width: 102px;
+    height: 48px;
+    border-radius: 55% 55% 20% 20%;
+    background: #171714;
+    z-index: 3;
+    clip-path: polygon(
+        0 0, 100% 0, 100% 75%,
+        80% 60%, 70% 90%, 52% 62%,
+        35% 95%, 22% 65%, 0 85%
+    );
+}
+
+.brow {
+    position: absolute;
+    top: 44px;
+    width: 29px;
+    height: 7px;
+    background: #25251d;
+    border-radius: 50%;
+    z-index: 4;
+}
+
+.brow.left {
+    left: 15px;
+    transform: rotate(-8deg);
+}
+
+.brow.right {
+    right: 15px;
+    transform: rotate(8deg);
+}
+
+.eye {
+    position: absolute;
+    top: 53px;
+    width: 27px;
+    height: 17px;
+    background: #e5e5d9;
+    border-radius: 50%;
+    border: 1px solid #20251b;
+    z-index: 4;
+    overflow: hidden;
+}
+
+.eye.left {
+    left: 12px;
+}
+
+.eye.right {
+    right: 12px;
+}
+
+.pupil {
+    position: absolute;
+    width: 11px;
+    height: 13px;
+    left: 8px;
+    top: 2px;
+    border-radius: 50%;
+    background: #a00000;
+}
+
+.nose {
+    position: absolute;
+    top: 63px;
+    left: 43px;
+    width: 16px;
+    height: 30px;
+    border-radius: 40%;
+    background: linear-gradient(90deg, #526044, #9aaa78);
+    border-bottom: 3px solid #293b25;
+    z-index: 4;
+}
+
+.mouth {
+    position: absolute;
+    width: 40px;
+    height: 15px;
+    left: 29px;
+    top: 100px;
+    border-radius: 0 0 50% 50%;
+    border-bottom: 5px solid #2c1111;
+    background: #4b1717;
+    z-index: 4;
+}
+
+/* 傷や汚れ */
+.wound {
+    position: absolute;
+    top: 29px;
+    right: 18px;
+    width: 17px;
+    height: 10px;
+    background: #4d1818;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+    z-index: 5;
+    box-shadow: 0 0 5px #1b0000;
+}
+
+.stain {
+    position: absolute;
+    left: 12px;
+    bottom: 20px;
+    width: 13px;
+    height: 8px;
+    background: #543c31;
+    border-radius: 50%;
+    z-index: 5;
+}
+
+.two .hair {
+    background: #513a2d;
+}
+
+.three .hair {
+    background: #aaa58b;
+}
+
+.four .hair {
+    background: #111;
+    height: 58px;
+}
+
+.five .hair {
+    background: #4b3025;
+    height: 50px;
+}
+
+/* ホラー状態 */
+body.horror {
+    background: radial-gradient(circle, #390000, #000 75%);
+    animation: screenShake 0.12s infinite;
+}
+
+body.horror::before {
+    background:
+        radial-gradient(circle, #ff000066, transparent 55%),
+        linear-gradient(#220000aa, #000000ee);
+    z-index: 0;
+}
+
+body.horror .container {
+    background: rgba(15, 0, 0, 0.92);
+    border-color: #a00000;
+    box-shadow: 0 0 45px red;
+}
+
+body.horror h1 {
+    color: #ff4444;
+    text-shadow: 0 0 20px red;
+}
+
+body.horror .task {
+    background: #350909;
+    border-left-color: red;
+}
+
+body.horror button {
+    background: linear-gradient(135deg, #700000, #260000);
+    border-color: #a00000;
+}
+
+body.horror .face {
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    border-radius: 48% 48% 43% 43%;
+    background: linear-gradient(110deg, #9bac80, #3a4c31);
+    box-shadow:
+        inset -25px -20px 30px #00000088,
+        0 0 70px red,
+        0 0 120px #ff000088;
+    border: 5px solid #25301f;
+}
+
+body.horror .hair {
+    width: 100%;
+    height: 35%;
+    top: -3%;
+    left: 0;
+}
+
+body.horror .eye {
+    top: 43%;
+    width: 26%;
+    height: 15%;
+    background: #fff;
+    box-shadow: 0 0 30px red;
+}
+
+body.horror .eye.left {
+    left: 10%;
+}
+
+body.horror .eye.right {
+    right: 10%;
+}
+
+body.horror .pupil {
+    width: 45%;
+    height: 80%;
+    left: 28%;
+    top: 10%;
+    background: #b00000;
+    box-shadow: 0 0 20px red;
+}
+
+body.horror .brow {
+    top: 33%;
+    width: 28%;
+    height: 5%;
+    background: #25251d;
+}
+
+body.horror .brow.left {
+    left: 10%;
+}
+
+body.horror .brow.right {
+    right: 10%;
+}
+
+body.horror .nose {
+    top: 51%;
+    left: 42%;
+    width: 16%;
+    height: 25%;
+}
+
+body.horror .mouth {
+    top: 78%;
+    left: 25%;
+    width: 50%;
+    height: 12%;
+    border-bottom: 12px solid #240000;
+    background: #650000;
+    box-shadow: 0 0 25px red;
+}
+
+@keyframes screenShake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(3px, -2px); }
+    50% { transform: translate(-3px, 2px); }
+    75% { transform: translate(2px, 3px); }
+    100% { transform: translate(0, 0); }
+}
+
+/* メイン画面 */
+.container {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+    margin: 50px auto;
+    padding: 25px;
+    background: rgba(18, 18, 18, 0.95);
+    border: 1px solid #555;
+    border-radius: 8px;
+    box-shadow: 0 0 35px #000;
+    transition: background 1s, border 1s;
+}
+
+h1 {
+    text-align: center;
+    color: #ddd;
+    font-size: 28px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px #999;
+}
+
+.description {
+    color: #aaa;
+    text-align: center;
+    font-size: 14px;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 5px;
+    border: 1px solid #444;
+    font-size: 15px;
+}
+
+input, select {
+    background: #222;
+    color: #eee;
+}
+
+input::placeholder {
+    color: #888;
+}
+
+button {
+    background: #333;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #555;
+}
+
+.task {
+    background: #222;
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 5px;
+    border-left: 3px solid #888;
+    overflow-wrap: anywhere;
+}
+
+.task.completed {
+    opacity: 0.55;
+    text-decoration: line-through;
+}
+
+.task small {
+    display: block;
+    margin-top: 5px;
+    color: #aaa;
+}
+
+.task button {
+    width: auto;
+    padding: 7px 10px;
+    margin: 8px 4px 0 0;
+}
+
+#count {
+    text-align: center;
+    margin: 15px 0;
+    color: #aaa;
+}
+
+#horrorMessage {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    color: #eee;
+    font-size: clamp(25px, 7vw, 55px);
+    font-weight: 900;
+    text-shadow: 0 0 25px red, 0 0 50px red;
+    pointer-events: none;
+}
+
+#horrorMessage.active {
+    display: flex;
+    animation: messageFlash 0.5s infinite alternate;
+}
+
+@keyframes messageFlash {
+    from { opacity: 0.5; }
+    to { opacity: 1; }
+}
+
+#horrorFlash {
+    position: fixed;
+    inset: 0;
+    background: red;
+    opacity: 0;
+    z-index: 90;
+    pointer-events: none;
+}
+
+#horrorFlash.active {
+    animation: flash 0.7s;
+}
+
+@keyframes flash {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+@media (max-width: 600px) {
+    .container {
+        margin: 25px 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ゾンビたち：通常時は非表示 -->
+
+<div class="creature one">
+    <div class="face">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="hair"></div>
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="wound"></div>
+        <div class="stain"></div>
+    </div>
+</div>
+
+<div class="creature two">
+    <div class="face">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="hair"></div>
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="wound"></div>
+        <div class="stain"></div>
+    </div>
+</div>
+
+<div class="creature three">
+    <div class="face">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="hair"></div>
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="wound"></div>
+        <div class="stain"></div>
+    </div>
+</div>
+
+<div class="creature four">
+    <div class="face">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="hair"></div>
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="wound"></div>
+        <div class="stain"></div>
+    </div>
+</div>
+
+<div class="creature five">
+    <div class="face">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="hair"></div>
+        <div class="brow left"></div>
+        <div class="brow right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="wound"></div>
+        <div class="stain"></div>
+    </div>
+</div>
+
+<div id="horrorFlash"></div>
+
+<div id="horrorMessage">
+    こちらを見ている。
+    <div style="font-size:18px; margin-top:15px;">
+        画面の向こうに、誰かがいる。
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>ToDo List</h1>
+
+    <p class="description">今日やることを管理しましょう。</p>
+
+    <input id="taskInput" type="text" placeholder="やることを入力">
+
+    <input id="dateInput" type="date">
+
+    <select id="priorityInput">
+        <option value="低">優先度：低</option>
+        <option value="中" selected>優先度：中</option>
+        <option value="高">優先度：高</option>
+    </select>
+
+    <button onclick="addTodo()">追加する</button>
+
+    <button onclick="toggleMusic()" id="musicButton">
+        BGM：OFF
+    </button>
+
+    <div id="count">未達成：0 / 達成：0</div>
+
+    <div id="taskList"></div>
+
+</div>
+
+<script>
+let todos = JSON.parse(localStorage.getItem("todos")) || [];
+let musicOn = false;
+let audioContext = null;
+let horrorTimer = null;
+let musicTimers = [];
+
+const taskInput = document.getElementById("taskInput");
+const dateInput = document.getElementById("dateInput");
+const priorityInput = document.getElementById("priorityInput");
+const taskList = document.getElementById("taskList");
+
+/* 保存 */
+function saveTodos() {
+    localStorage.setItem("todos", JSON.stringify(todos));
+}
+
+/* ホラー演出 */
+function activateHorror() {
+    document.body.classList.remove("horror");
+
+    void document.body.offsetWidth;
+
+    document.body.classList.add("horror");
+
+    const message = document.getElementById("horrorMessage");
+    const flash = document.getElementById("horrorFlash");
+
+    message.classList.remove("active");
+    flash.classList.remove("active");
+
+    void message.offsetWidth;
+
+    message.classList.add("active");
+    flash.classList.add("active");
+
+    clearTimeout(horrorTimer);
+
+    horrorTimer = setTimeout(() => {
+        document.body.classList.remove("horror");
+        message.classList.remove("active");
+        flash.classList.remove("active");
+    }, 6000);
+
+    playHorrorMusic();
+}
+
+/* 音を鳴らす */
+function playNote(frequency, duration, volume, type = "sine") {
+    if (!audioContext || !musicOn) return;
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(
+        frequency,
+        audioContext.currentTime
+    );
+
+    gain.gain.setValueAtTime(0.001, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+        volume,
+        audioContext.currentTime + 0.04
+    );
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration + 0.05);
+}
+
+/* ホラーBGM */
+function playHorrorMusic() {
+    if (!musicOn) return;
+
+    const sequence = [
+        { f: 55, d: 1.4, v: 0.15, t: "sawtooth" },
+        { f: 58, d: 1.2, v: 0.12, t: "sine" },
+        { f: 82, d: 1.3, v: 0.12, t: "triangle" },
+        { f: 49, d: 1.5, v: 0.16, t: "sawtooth" },
+        { f: 73, d: 1.2, v: 0.12, t: "triangle" },
+        { f: 52, d: 1.5, v: 0.15, t: "sine" },
+        { f: 110, d: 1.8, v: 0.08, t: "sine" }
+    ];
+
+    sequence.forEach((note, i) => {
+        const timer = setTimeout(() => {
+            playNote(note.f, note.d, note.v, note.t);
+        }, i * 650);
+
+        musicTimers.push(timer);
+    });
+
+    /* 不気味な鐘の音 */
+    const bells = [220, 165, 196, 147];
+
+    bells.forEach((frequency, i) => {
+        const timer = setTimeout(() => {
+            playNote(frequency, 2.2, 0.09, "sine");
+            playNote(frequency * 1.5, 1.8, 0.035, "triangle");
+        }, 900 + i * 1100);
+
+        musicTimers.push(timer);
+    });
+
+    /* 高音の不気味な効果音 */
+    const highNotes = [880, 740, 988];
+
+    highNotes.forEach((frequency, i) => {
+        const timer = setTimeout(() => {
+            playNote(frequency, 0.8, 0.035, "sawtooth");
+        }, 1300 + i * 1200);
+
+        musicTimers.push(timer);
+    });
+}
+
+/* BGM停止 */
+function stopHorrorMusic() {
+    musicTimers.forEach(timer => clearTimeout(timer));
+    musicTimers = [];
+}
+
+/* BGM切り替え */
+function toggleMusic() {
+    if (!audioContext) {
+        audioContext = new (
+            window.AudioContext || window.webkitAudioContext
+        )();
+    }
+
+    if (audioContext.state === "suspended") {
+        audioContext.resume();
+    }
+
+    musicOn = !musicOn;
+
+    document.getElementById("musicButton").textContent =
+        musicOn ? "BGM：ON" : "BGM：OFF";
+
+    if (!musicOn) {
+        stopHorrorMusic();
+    } else {
+        playNote(55, 1.5, 0.12, "sawtooth");
+    }
+}
+
+/* タスク追加 */
+function addTodo() {
+    const text = taskInput.value.trim();
+
+    if (!text) {
+        alert("やることを入力してください。");
+        return;
+    }
+
+    todos.push({
+        id: Date.now(),
+        text: text,
+        date: dateInput.value,
+        priority: priorityInput.value,
+        completed: false
+    });
+
+    taskInput.value = "";
+
+    saveTodos();
+    render();
+}
+
+/* タスク達成 */
+function toggleTodo(id) {
+    const todo = todos.find(t => t.id === id);
+
+    if (!todo) return;
+
+    todo.completed = !todo.completed;
+
+    if (todo.completed) {
+        activateHorror();
+    }
+
+    saveTodos();
+    render();
+}
+
+/* 削除 */
+function deleteTodo(id) {
+    if (!confirm("この項目を削除しますか？")) return;
+
+    todos = todos.filter(t => t.id !== id);
+
+    saveTodos();
+    render();
+}
+
+/* 編集 */
+function editTodo(id) {
+    const todo = todos.find(t => t.id === id);
+
+    if (!todo) return;
+
+    const newText = prompt("内容を変更してください。", todo.text);
+
+    if (newText === null || !newText.trim()) return;
+
+    todo.text = newText.trim();
+
+    saveTodos();
+    render();
+}
+
+/* 画面表示 */
+function render() {
+    taskList.innerHTML = "";
+
+    let completedCount = 0;
+
+    todos.forEach(todo => {
+        const div = document.createElement("div");
+
+        div.className = "task" +
+            (todo.completed ? " completed" : "");
+
+        const title = document.createElement("strong");
+        title.textContent = todo.text;
+
+        const detail = document.createElement("small");
+
+        detail.textContent =
+            "期限：" + (todo.date || "未設定") +
+            " / 優先度：" + todo.priority;
+
+        const completeButton = document.createElement("button");
+        completeButton.textContent =
+            todo.completed ? "未達成に戻す" : "完了";
+
+        completeButton.onclick = () => toggleTodo(todo.id);
+
+        const editButton = document.createElement("button");
+        editButton.textContent = "編集";
+        editButton.onclick = () => editTodo(todo.id);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "削除";
+        deleteButton.onclick = () => deleteTodo(todo.id);
+
+        div.appendChild(title);
+        div.appendChild(detail);
+        div.appendChild(completeButton);
+        div.appendChild(editButton);
+        div.appendChild(deleteButton);
+
+        taskList.appendChild(div);
+
+        if (todo.completed) completedCount++;
+    });
+
+    document.getElementById("count").textContent =
+        "未達成：" + (todos.length - completedCount) +
+        " / 達成：" + completedCount;
+}
+
+/* 期限通知 */
+function checkDeadlines() {
+    if (!("Notification" in window)) return;
+    if (Notification.permission !== "granted") return;
+
+    const now = Date.now();
+
+    todos.forEach(todo => {
+        if (!todo.date || todo.completed) return;
+
+        const deadline = new Date(
+            todo.date + "T23:59:59"
+        ).getTime();
+
+        const remaining = deadline - now;
+
+        if (remaining > 0 && remaining < 86400000) {
+            const key = "notified_" + todo.id;
+
+            if (!sessionStorage.getItem(key)) {
+                new Notification("期限が近づいています", {
+                    body: todo.text
+                });
+
+                sessionStorage.setItem(key, "yes");
+            }
+        }
+    });
+}
+
+/* 通知許可 */
+if ("Notification" in window &&
+    Notification.permission === "default") {
+    Notification.requestPermission();
+}
+
+setInterval(checkDeadlines, 60000);
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkDeadlines();
+});
+
+render();
+checkDeadlines();
+</script>
+
+</body>
+</html>
